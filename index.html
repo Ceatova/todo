@@ -78,7 +78,38 @@ select.pri{background:#e5e7eb;color:#333}select.pri.h{background:#fecaca;color:#
 @keyframes fi{from{opacity:0}to{opacity:1}}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(min-width:600px){.wrap{padding:28px}.add{grid-template-columns:1fr auto;align-items:center}.add input[type=text]{grid-column:1/2}.add .opts{grid-column:1/2}.add button.go{grid-column:2;grid-row:1/3;height:100%}}
+@media(min-width:600px){.wrap{padding:28px}}
+.hide{display:none!important}
+.add{display:block}.add input[type=text]{display:block;margin-bottom:8px}
+.r3{display:flex;gap:8px}.r3 button{flex:1}
+.add button.go{padding:12px 16px}
+.ghost{border:2px solid #e3e3f0;background:#fff;border-radius:14px;color:#4c1d95;font-size:14px;cursor:pointer;font-weight:600}
+#opts{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;margin-bottom:12px}
+.tb{flex:1;border:0;background:#ede9fe;color:#4c1d95;border-radius:12px;padding:11px 8px;font-size:14px;font-weight:600;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb.sm{flex:0 0 52px;font-size:20px;line-height:1}
+.tb:active{transform:scale(.96)}
+.archhead{background:#fff7ed;border:1px dashed #fdba74;border-radius:14px;padding:12px;margin-bottom:12px;font-size:14px;color:#9a3412;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.archhead button{border:0;background:#fee2e2;color:#b91c1c;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer}
+.ov.sheetbg{align-items:flex-end;padding:0}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:80%;overflow:auto;animation:up .25s}
+.shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:17px;gap:8px}
+.shh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4c1d95}
+.shh button{border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer;flex:0 0 34px}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#f5f3ff;border-radius:14px;padding:14px;margin-bottom:8px;font-size:16px;cursor:pointer;color:#222;text-align:right}
+.opt.on{background:#4c1d95;color:#fff}
+.opt.danger{background:#fee2e2;color:#b91c1c;margin-top:12px}
+.opt b{font-size:13px;opacity:.7}
+.lbl{display:block;font-size:13px;color:#666;margin:10px 0 6px}
+.sheet input[type=date]{width:100%;padding:12px;border:2px solid #e3e3f0;border-radius:12px;font-size:16px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 40%;border:2px solid #e3e3f0;background:#fff;border-radius:12px;padding:10px;font-size:14px;cursor:pointer}
+.seg button.on{border-color:#7c3aed;background:#ede9fe;font-weight:700}
+.more{border:0;background:#f3f4f6;border-radius:10px;width:38px;height:38px;font-size:20px;cursor:pointer;flex:0 0 38px}
+.chip.ph{background:#fecaca;color:#991b1b}.chip.pm{background:#fde68a;color:#92400e}.chip.pl{background:#bbf7d0;color:#166534}
+.item .r2 button{border:0;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;font-weight:600}
+.item .rs{background:#dcfce7;color:#166534}.item .pd{background:#fee2e2;color:#b91c1c}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 </style></head><body><div class="wrap">
 <h1 dir="ltr">To-Do List Paradise (GOGA)</h1>
 <div id="login" class="login"><p>سجّل الدخول لمزامنة مهامك بين الموبايل واللاب</p><button id="loginBtn">تسجيل الدخول بحساب Google</button></div>
@@ -86,19 +117,19 @@ select.pri{background:#e5e7eb;color:#333}select.pri.h{background:#fecaca;color:#
 <div class="banner"><div class="hi" id="hi"></div><div class="msg" id="msg"></div><div class="dt" id="dt"></div></div>
 <div class="bar0"><span id="who"></span><span id="sync">⏳</span><button id="out">خروج</button></div>
 <div class="prog" id="p"></div>
-<div class="add"><input type="text" id="in" placeholder="أضف مهمة جديدة..." enterkeyhint="done">
-<div class="opts"><input type="date" id="due" aria-label="تاريخ الاستحقاق"><select id="pri" class="pri"><option value="">بدون أولوية</option><option value="h">🔥 عالية</option><option value="m">⚡ متوسطة</option><option value="l">🌿 منخفضة</option></select></div>
-<button class="go" id="addBtn">+ إضافة</button></div>
-<div class="tools" id="f"></div>
-<div class="sort"><span>الترتيب:</span><select id="sort" class="pri"><option value="manual">يدوي (اسحب ☰)</option><option value="due">حسب الموعد</option><option value="pri">حسب الأولوية</option></select></div>
-<div id="list"></div>
-<div class="bk"><button id="exp">⬇️ تصدير نسخة احتياطية</button><button id="imp">⬆️ استيراد مهام</button></div></div></div>
+<div id="addbox"><div class="add"><input type="text" id="in" placeholder="أضف مهمة جديدة..." enterkeyhint="done">
+<div class="r3"><button class="ghost" id="tg">📅 موعد / أولوية</button><button class="go" id="addBtn">+ إضافة</button></div>
+<div id="opts" class="hide"><input type="date" id="due" aria-label="تاريخ الاستحقاق"><select id="pri" class="pri"><option value="">بدون أولوية</option><option value="h">🔥 عالية</option><option value="m">⚡ متوسطة</option><option value="l">🌿 منخفضة</option></select></div></div></div>
+<div class="toolbar"><button class="tb" id="bFilter"></button><button class="tb" id="bSort"></button><button class="tb sm" id="bMore" aria-label="المزيد">⋯</button></div>
+<div id="archHead" class="archhead hide"></div>
+<div id="list"></div></div></div>
 <div id="ov" class="ov hide"><div class="modal"><p>قدّم المشيئة أولًا</p><small id="cnt"></small><button id="okBtn">قدّمت</button></div></div>
 <div id="ov2" class="ov hide"><div class="modal wide"><p>استيراد مهام</p>
 <input type="file" id="file" accept=".json,.txt,.csv,text/plain,application/json">
 <textarea id="raw" placeholder="أو الصق مهامك هنا: كل سطر = مهمة (أو الصق محتوى ملف JSON)"></textarea>
 <small id="impInfo"></small>
 <div class="row"><button id="impGo" disabled>استيراد</button><button class="gray" id="impX">إلغاء</button></div></div></div>
+<div id="sh" class="ov sheetbg hide"><div class="sheet"><div class="shh"><b id="shT"></b><button id="shX">✕</button></div><div id="shB"></div></div></div>
 <div id="toast" class="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -134,13 +165,19 @@ onAuthStateChanged(auth,u=>{
  },e=>alert('خطأ في قاعدة البيانات: '+e.message));
 });
 function save(){if(ref)setDoc(ref,{tasks,updated:Date.now()}).catch(e=>alert('تعذر الحفظ: '+e.message))}
+function match(k){
+ if(filter=='all')return true;
+ if(filter=='today')return isToday(k);
+ if(filter=='late')return isLate(k);
+ return k.s==filter}
+const A=()=>tasks.filter(x=>!x.del);
 function banner(){
- const h=new Date().getHours(),name=user&&user.displayName?user.displayName.split(' ')[0]:'';
+ const a=A(),h=new Date().getHours(),name=user&&user.displayName?user.displayName.split(' ')[0]:'';
  const g=h<12?'صباح الخير':h<18?'أهلًا':'مساء الخير';
  $('hi').textContent=g+(name?'، '+name:'')+' 👋';
- const late=tasks.filter(isLate).length,td=tasks.filter(isToday).length,open=tasks.filter(x=>x.s!='done').length;
+ const late=a.filter(isLate).length,td=a.filter(isToday).length,open=a.filter(x=>x.s!='done').length;
  let m;
- if(!tasks.length)m='ابدأ بإضافة أول مهمة لك اليوم ✨';
+ if(!a.length)m='ابدأ بإضافة أول مهمة لك اليوم ✨';
  else if(!open)m='🎉 خلصت كل مهامك، ما شاء الله!';
  else if(late)m='عندك '+late+' مهمة متأخرة، خلّينا نخلصها ⏰';
  else if(td)m='عندك '+td+' مهمة موعدها النهارده 📅';
@@ -148,62 +185,85 @@ function banner(){
  $('msg').textContent=m;
  $('dt').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
 }
-function stats(){const n=tasks.length||1,c=s=>tasks.filter(x=>x.s==s).length,p=v=>Math.round(v/n*100);
+function stats(){const a0=A(),n=a0.length||1,c=s=>a0.filter(x=>x.s==s).length,p=v=>Math.round(v/n*100);
 const a=c('done'),b=c('doing'),t=c('todo');
-$('p').innerHTML=`<div class="big">معدل الإنجاز ${p(a)}%</div><div class="bar"><div style="width:${p(a)}%;background:#22c55e"></div><div style="width:${p(b)}%;background:#f59e0b"></div><div style="width:${p(t)}%;background:#ef4444"></div></div><div class="stats"><span>🟢 خلصت: ${a} (${p(a)}%)</span><span>🟠 شغال فيها: ${b} (${p(b)}%)</span><span>🔴 لسه: ${t} (${p(t)}%)</span><span>المتبقي: ${b+t} (${tasks.length?100-p(a):0}%)</span></div>`}
+$('p').innerHTML=`<div class="big">معدل الإنجاز ${p(a)}%</div><div class="bar"><div style="width:${p(a)}%;background:#22c55e"></div><div style="width:${p(b)}%;background:#f59e0b"></div><div style="width:${p(t)}%;background:#ef4444"></div></div><div class="stats"><span>🟢 خلصت: ${a} (${p(a)}%)</span><span>🟠 شغال فيها: ${b} (${p(b)}%)</span><span>🔴 لسه: ${t} (${p(t)}%)</span><span>المتبقي: ${b+t} (${a0.length?100-p(a):0}%)</span></div>`}
 function change(){save();render()}
-window.setFilter=k=>{filter=k;render()};
-$('sort').onchange=e=>{sortMode=e.target.value;render()};
-function match(k){
- if(filter=='all')return true;
- if(filter=='today')return isToday(k);
- if(filter=='late')return isLate(k);
- return k.s==filter}
+function openSheet(title,html,bind){$('shT').textContent=title;$('shB').innerHTML=html;fitOverlay();$('sh').classList.remove('hide');if(bind)bind($('shB'))}
+function closeSheet(){$('sh').classList.add('hide')}
+$('sh').onclick=e=>{if(e.target.id=='sh')closeSheet()};
+$('shX').onclick=closeSheet;
+const FN={all:'الكل',today:'📅 اليوم',late:'⏰ متأخرة',todo:L.todo,doing:L.doing,done:L.done,arch:'🗄️ الأرشيف'};
+const SN={manual:'يدوي',due:'حسب الموعد',pri:'حسب الأولوية'};
+function count(k){const a=A();return k=='all'?a.length:k=='today'?a.filter(isToday).length:k=='late'?a.filter(isLate).length:k=='arch'?tasks.length-a.length:a.filter(x=>x.s==k).length}
+function setFilter(k){filter=k;closeSheet();render()}
+$('bFilter').onclick=()=>openSheet('عرض المهام',Object.keys(FN).map(k=>`<button class="opt ${filter==k?'on':''}" data-k="${k}"><span>${FN[k]}</span><b>${count(k)}</b></button>`).join(''),b=>b.querySelectorAll('button').forEach(x=>x.onclick=()=>setFilter(x.dataset.k)));
+$('bSort').onclick=()=>openSheet('ترتيب المهام',Object.keys(SN).map(k=>`<button class="opt ${sortMode==k?'on':''}" data-k="${k}">${SN[k]}${k=='manual'?' (اسحب ☰)':''}</button>`).join(''),b=>b.querySelectorAll('button').forEach(x=>x.onclick=()=>{sortMode=x.dataset.k;closeSheet();render()}));
+$('bMore').onclick=()=>openSheet('المزيد',`<button class="opt" data-a="arch"><span>🗄️ الأرشيف</span><b>${count('arch')}</b></button><button class="opt" data-a="exp">⬇️ تصدير نسخة احتياطية</button><button class="opt" data-a="imp">⬆️ استيراد مهام</button>`,b=>b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const a=x.dataset.a;closeSheet();if(a=='arch')setFilter('arch');if(a=='exp')doExport();if(a=='imp')openImport()}));
+$('tg').onclick=()=>$('opts').classList.toggle('hide');
+function itemMenu(i){
+ const k=tasks[i];if(!k)return;
+ openSheet(k.t.length>40?k.t.slice(0,40)+'…':k.t,
+  `<label class="lbl">📅 الموعد</label><input type="date" id="shd" value="${k.d||''}"><label class="lbl">الأولوية</label><div class="seg">${Object.keys(PR).map(o=>`<button data-p="${o}" class="${(k.p||'')==o?'on':''}">${PR[o]}</button>`).join('')}</div><button class="opt danger" id="shDel">🗄️ نقل إلى الأرشيف</button>`,
+  b=>{
+   $('shd').onchange=e=>{const t=tasks[i];if(!t)return;if(e.target.value)t.d=e.target.value;else delete t.d;closeSheet();change()};
+   b.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{const t=tasks[i];if(!t)return;if(x.dataset.p)t.p=x.dataset.p;else delete t.p;closeSheet();change()});
+   $('shDel').onclick=()=>{const t=tasks[i];if(!t)return;t.del=true;t.delAt=Date.now();closeSheet();change();toast('🗄️ نُقلت إلى الأرشيف')};
+  });
+}
 function move(from,to){if(from===null||from===to||to==null)return;const[m]=tasks.splice(from,1);tasks.splice(to,0,m);change()}
 function render(){
  banner();stats();
- const cnt=k=>k=='all'?tasks.length:k=='today'?tasks.filter(isToday).length:k=='late'?tasks.filter(isLate).length:tasks.filter(x=>x.s==k).length;
- const names={all:'الكل',today:'📅 اليوم',late:'⏰ متأخرة',todo:L.todo,doing:L.doing,done:L.done};
- $('f').innerHTML=Object.keys(names).map(k=>`<button class="${filter==k?'on':''}" onclick="setFilter('${k}')">${names[k]} (${cnt(k)})</button>`).join('');
- let idx=tasks.map((_,i)=>i).filter(i=>match(tasks[i]));
- if(sortMode=='due')idx.sort((a,b)=>(tasks[a].d||'9999')<(tasks[b].d||'9999')?-1:(tasks[a].d||'9999')>(tasks[b].d||'9999')?1:0);
- if(sortMode=='pri')idx.sort((a,b)=>RANK[tasks[a].p||'']-RANK[tasks[b].p||'']);
- const manual=sortMode=='manual',box=$('list');box.innerHTML='';
+ const arch=filter=='arch';
+ ['addbox','p','bSort'].forEach(id=>$(id).classList.toggle('hide',arch));
+ $('bFilter').textContent='🔎 '+FN[filter]+' ('+count(filter)+') ▾';
+ $('bSort').textContent='⇅ '+SN[sortMode]+' ▾';
+ const ah=$('archHead');ah.classList.toggle('hide',!arch);
+ if(arch){ah.innerHTML='<span>🗄️ المهام المحذوفة. استرجعها أو احذفها نهائيًا.</span>'+(count('arch')?'<button id="emptyArch">إفراغ الأرشيف</button>':'');
+  const eb=$('emptyArch');if(eb)eb.onclick=()=>{if(confirm('حذف كل مهام الأرشيف ('+count('arch')+') نهائيًا؟ لا يمكن التراجع.')){tasks=A();change();toast('تم إفراغ الأرشيف')}}}
+ let idx=tasks.map((_,i)=>i).filter(i=>arch?tasks[i].del:(!tasks[i].del&&match(tasks[i])));
+ if(!arch&&sortMode=='due')idx.sort((a,b)=>(tasks[a].d||'9999')<(tasks[b].d||'9999')?-1:(tasks[a].d||'9999')>(tasks[b].d||'9999')?1:0);
+ if(!arch&&sortMode=='pri')idx.sort((a,b)=>RANK[tasks[a].p||'']-RANK[tasks[b].p||'']);
+ const manual=sortMode=='manual'&&!arch,box=$('list');box.innerHTML='';
  idx.forEach(i=>{const k=tasks[i];
   const d=document.createElement('div');d.className='item '+k.s;d.dataset.i=i;d.draggable=manual;
-  d.innerHTML=`<div class="r1"><span class="handle ${manual?'':'hide'}">☰</span><span class="txt" contenteditable="true"></span><button class="x">🗑</button></div><div class="r2"><select class="st ${k.s}">${Object.keys(L).map(o=>`<option value="${o}" ${o==k.s?'selected':''}>${L[o]}</option>`).join('')}</select><select class="pri ${k.p||''}">${Object.keys(PR).map(o=>`<option value="${o}" ${o==(k.p||'')?'selected':''}>${PR[o]}</option>`).join('')}</select><input type="date" value="${k.d||''}"><span class="chip"></span></div>`;
+  d.innerHTML=`<div class="r1"><span class="handle ${manual?'':'hide'}">☰</span><span class="txt" ${arch?'':'contenteditable="true"'}></span>${arch?'':'<button class="more" aria-label="خيارات">⋯</button>'}</div><div class="r2">${arch?'':`<select class="st ${k.s}">${Object.keys(L).map(o=>`<option value="${o}" ${o==k.s?'selected':''}>${L[o]}</option>`).join('')}</select>`}<span class="chips"></span></div>${arch?'<div class="r2"><button class="rs">↩️ استرجاع</button><button class="pd">🗑 حذف نهائي</button></div>':''}`;
   const t=d.querySelector('.txt');t.textContent=k.t;
-  const chip=d.querySelector('.chip');
-  if(isLate(k)){chip.className='chip late';chip.textContent='متأخرة'}
-  else if(isToday(k)){chip.className='chip today';chip.textContent='اليوم'}
-  else if(k.d&&k.s!='done'){chip.className='chip soon';chip.textContent=new Date(k.d+'T00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}
-  else chip.remove();
-  t.onblur=()=>{const v=t.textContent.trim()||k.t;if(v!==tasks[i].t){tasks[i].t=v;save()}};
-  t.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();t.blur()}};
-  d.querySelector('select.st').onchange=e=>{tasks[i].s=e.target.value;change()};
-  d.querySelector('select.pri').onchange=e=>{if(e.target.value)tasks[i].p=e.target.value;else delete tasks[i].p;change()};
-  d.querySelector('input[type=date]').onchange=e=>{if(e.target.value)tasks[i].d=e.target.value;else delete tasks[i].d;change()};
-  d.querySelector('.x').onclick=()=>{tasks.splice(i,1);change()};
+  const ch=d.querySelector('.chips');
+  const mk=(c,tx)=>{const s=document.createElement('span');s.className='chip '+c;s.textContent=tx;ch.appendChild(s)};
+  if(k.p)mk('p'+k.p,PR[k.p]);
+  if(isLate(k))mk('late','متأخرة');
+  else if(isToday(k))mk('today','اليوم');
+  else if(k.d)mk('soon','📅 '+new Date(k.d+'T00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'short'}));
+  if(arch){
+   d.querySelector('.rs').onclick=()=>{delete tasks[i].del;delete tasks[i].delAt;change();toast('↩️ تم الاسترجاع')};
+   d.querySelector('.pd').onclick=()=>{if(confirm('حذف «'+tasks[i].t+'» نهائيًا؟ لا يمكن التراجع.')){tasks.splice(i,1);change()}};
+  }else{
+   t.onblur=()=>{const v=t.textContent.trim()||k.t;if(tasks[i]&&v!==tasks[i].t){tasks[i].t=v;save()}};
+   t.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();t.blur()}};
+   d.querySelector('select.st').onchange=e=>{tasks[i].s=e.target.value;change()};
+   d.querySelector('.more').onclick=()=>itemMenu(i);
+  }
   if(manual){
    d.ondragstart=()=>{dragI=i;d.classList.add('drag')};
    d.ondragend=()=>d.classList.remove('drag');
    d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
    d.ondragleave=()=>d.classList.remove('over');
    d.ondrop=e=>{e.preventDefault();const f=dragI;dragI=null;move(f,i)};
-   const h=d.querySelector('.handle');let target=null;
-   h.addEventListener('touchstart',e=>{dragI=i;d.classList.add('drag')},{passive:true});
-   h.addEventListener('touchmove',e=>{
+   const hd=d.querySelector('.handle');let target=null;
+   hd.addEventListener('touchstart',e=>{dragI=i;d.classList.add('drag')},{passive:true});
+   hd.addEventListener('touchmove',e=>{
     e.preventDefault();const tc=e.touches[0];
     if(tc.clientY<90)window.scrollBy(0,-12);else if(tc.clientY>innerHeight-90)window.scrollBy(0,12);
     const el=document.elementFromPoint(tc.clientX,tc.clientY),it=el&&el.closest('.item');
     document.querySelectorAll('.item.over').forEach(x=>x.classList.remove('over'));
     if(it){it.classList.add('over');target=+it.dataset.i}
    },{passive:false});
-   h.addEventListener('touchend',()=>{const f=dragI,to=target;dragI=null;target=null;d.classList.remove('drag');document.querySelectorAll('.item.over').forEach(x=>x.classList.remove('over'));move(f,to)});
-   h.addEventListener('touchcancel',()=>{dragI=null;target=null;d.classList.remove('drag')});
+   hd.addEventListener('touchend',()=>{const f=dragI,to=target;dragI=null;target=null;d.classList.remove('drag');document.querySelectorAll('.item.over').forEach(x=>x.classList.remove('over'));move(f,to)});
+   hd.addEventListener('touchcancel',()=>{dragI=null;target=null;d.classList.remove('drag')});
   }
   box.appendChild(d)});
- if(!idx.length)box.innerHTML='<div class="empty">لا توجد مهام</div>';
+ if(!idx.length)box.innerHTML='<div class="empty">'+(arch?'الأرشيف فاضي':'لا توجد مهام')+'</div>';
 }
 let pending=[];
 function showCnt(){$('cnt').textContent=pending.length>1?('عدد المهام الجاهزة للإضافة: '+pending.length):''}
@@ -223,14 +283,15 @@ $('okBtn').onclick=confirmAdd;
 $('ov').onclick=e=>{if(e.target.id=='ov')closeAsk()};
 
 /* ===== تصدير / استيراد ===== */
-$('exp').onclick=()=>{
- if(!tasks.length){toast('لا توجد مهام لتصديرها');return}
- const data={app:'GOGA',version:1,exported:new Date().toISOString(),tasks};
+function doExport(){
+ const act=A();
+ if(!act.length){toast('لا توجد مهام لتصديرها');return}
+ const data={app:'GOGA',version:1,exported:new Date().toISOString(),tasks:act};
  const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='goga-tasks-'+todayStr()+'.json';
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
- toast('⬇️ تم تصدير '+tasks.length+' مهمة');
-};
+ toast('⬇️ تم تصدير '+act.length+' مهمة');
+}
 let toImport=[];
 function parseImport(raw){
  raw=raw.trim();if(!raw)return[];
@@ -254,13 +315,13 @@ function previewImport(){
  toImport=[];$('impGo').disabled=true;
  if(r===null){$('impInfo').textContent='⚠️ ملف JSON غير صالح';return}
  if(!r.length){$('impInfo').textContent='';return}
- const seen=new Set(tasks.map(x=>x.t.trim().toLowerCase()));
+ const seen=new Set(A().map(x=>x.t.trim().toLowerCase()));
  let dup=0;
  for(const k of r){const key=k.t.toLowerCase();if(seen.has(key)){dup++;continue}seen.add(key);toImport.push(k)}
  $('impInfo').textContent='سيتم إضافة '+toImport.length+' مهمة جديدة'+(dup?' • تخطي '+dup+' مكررة':'')+' (تُضاف في آخر القائمة، ولن تُحذف مهامك الحالية)';
  $('impGo').disabled=!toImport.length;
 }
-$('imp').onclick=()=>{$('raw').value='';$('file').value='';$('impInfo').textContent='';toImport=[];$('impGo').disabled=true;fitOverlay();$('ov2').classList.remove('hide')};
+function openImport(){$('raw').value='';$('file').value='';$('impInfo').textContent='';toImport=[];$('impGo').disabled=true;fitOverlay();$('ov2').classList.remove('hide')}
 function closeImp(){$('ov2').classList.add('hide')}
 $('impX').onclick=closeImp;
 $('ov2').onclick=e=>{if(e.target.id=='ov2')closeImp()};
@@ -269,6 +330,6 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  if(f.size>2e6){$('impInfo').textContent='⚠️ الملف كبير جدًا';return}
  $('raw').value=await f.text();previewImport()};
 $('impGo').onclick=()=>{if(!toImport.length)return;const n=toImport.length;tasks.push(...toImport);toImport=[];closeImp();change();toast('⬆️ تم استيراد '+n+' مهمة')};
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeAsk();closeImp()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeAsk();closeImp();closeSheet()}});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
