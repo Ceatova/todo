@@ -35,7 +35,8 @@ select.todo{background:#ef4444}select.doing{background:#f59e0b}select.done{backg
 .ov{position:fixed;inset:0;background:rgba(20,10,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;animation:fi .2s}
 .ov.hide{display:none}
 .modal{background:#fff;border-radius:22px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:pop .25s}
-.modal p{font-size:22px;font-weight:700;margin:0 0 18px;color:#4c1d95}
+.modal p{font-size:22px;font-weight:700;margin:0 0 8px;color:#4c1d95}
+.modal small{display:block;color:#666;margin-bottom:16px;font-size:14px}
 .modal button{padding:12px 30px;border:0;border-radius:14px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:17px;cursor:pointer}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#16a34a;color:#fff;padding:12px 22px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:.3s;z-index:60}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -50,8 +51,8 @@ select.todo{background:#ef4444}select.doing{background:#f59e0b}select.done{backg
 <div class="prog" id="p"></div>
 <div class="add"><input id="in" placeholder="أضف مهمة جديدة..."><button id="addBtn">+ إضافة</button></div>
 <div class="filters" id="f"></div><div id="list"></div></div></div>
-<div id="ov" class="ov hide"><div class="modal"><p>قدّم المشيئة أولًا</p><button id="okBtn">قدّمت</button></div></div>
-<div id="toast" class="toast">✅ تمت إضافة المهمة بنجاح</div>
+<div id="ov" class="ov hide"><div class="modal"><p>قدّم المشيئة أولًا</p><small id="cnt"></small><button id="okBtn">قدّمت</button></div></div>
+<div id="toast" class="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -103,12 +104,14 @@ function render(){
   box.appendChild(d)});
  if(!shown)box.innerHTML='<div class="empty">لا توجد مهام</div>';
 }
-let pending=null;
-function ask(){const v=$('in').value.trim();if(!v)return;pending=v;$('ov').classList.remove('hide');$('okBtn').focus()}
-function closeAsk(){$('ov').classList.add('hide');pending=null}
-function confirmAdd(){if(pending===null)return;tasks.unshift({t:pending,s:'todo'});$('in').value='';closeAsk();change();
- const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
-$('addBtn').onclick=ask;$('in').onkeydown=e=>{if(e.key=='Enter')ask()};
+let pending=[];
+function showCnt(){$('cnt').textContent=pending.length>1?('عدد المهام الجاهزة للإضافة: '+pending.length):''}
+function queue(){const v=$('in').value.trim();if(!v)return;pending.push(v);$('in').value='';showCnt();$('ov').classList.remove('hide');$('in').focus()}
+function closeAsk(){$('ov').classList.add('hide');pending=[];showCnt()}
+function confirmAdd(){if(!pending.length)return;const n=pending.length;
+ tasks.unshift(...pending.map(t=>({t,s:'todo'})));pending=[];$('ov').classList.add('hide');showCnt();change();
+ const t=$('toast');t.textContent=n>1?('✅ تمت إضافة '+n+' مهام بنجاح'):'✅ تمت إضافة المهمة بنجاح';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+$('addBtn').onclick=queue;$('in').onkeydown=e=>{if(e.key=='Enter')queue()};
 $('okBtn').onclick=confirmAdd;
 $('ov').onclick=e=>{if(e.target.id=='ov')closeAsk()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape')closeAsk()});
