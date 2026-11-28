@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إن شاء الله - To-do list</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2 55%,#f093fb);padding:24px 12px;color:#222}
+.wrap{max-width:680px;margin:auto;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-radius:24px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+h1{margin:0 0 4px;font-size:30px;text-align:center;background:linear-gradient(90deg,#667eea,#c026d3);-webkit-background-clip:text;color:transparent}
+.sub{text-align:center;color:#777;margin-bottom:12px;font-size:14px}
+.login{text-align:center;padding:40px 0}
+.login button,.add button{padding:12px 22px;border:0;border-radius:14px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:16px;cursor:pointer}
+.bar0{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#666;margin-bottom:10px}
+.bar0 button{border:0;background:#eee;border-radius:8px;padding:4px 10px;cursor:pointer}
+.prog{background:#f5f3ff;border-radius:16px;padding:14px;margin-bottom:14px}
+.bar{display:flex;height:16px;border-radius:10px;overflow:hidden;background:#e5e7eb;margin:8px 0}
+.bar div{transition:width .4s}
+.stats{display:flex;justify-content:space-between;font-size:13px;flex-wrap:wrap;gap:6px}
+.big{font-size:22px;font-weight:700;text-align:center}
+.add{display:flex;gap:8px;margin-bottom:14px}
+.add input{flex:1;padding:12px 14px;font-size:16px;border:2px solid #e3e3f0;border-radius:14px;outline:none}
+.add input:focus{border-color:#667eea}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{flex:1;border:0;padding:8px;border-radius:12px;background:#eee;cursor:pointer;font-size:13px}
+.filters button.on{background:#333;color:#fff}
+.item{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;border-right:6px solid;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:.15s}
+.item.todo{border-color:#ef4444}.item.doing{border-color:#f59e0b}.item.done{border-color:#22c55e;background:#f0fdf4}
+.item.drag{opacity:.4}.item.over{transform:scale(1.02);box-shadow:0 0 0 2px #667eea}
+.handle{cursor:grab;color:#aaa;font-size:20px;user-select:none}
+.txt{flex:1;font-size:16px;padding:4px;border-radius:6px;outline:none;word-break:break-word}
+.txt:focus{background:#eef2ff}
+.done .txt{text-decoration:line-through;color:#888}
+select{border:0;border-radius:10px;padding:6px;font-size:13px;color:#fff;cursor:pointer;font-weight:600}
+select.todo{background:#ef4444}select.doing{background:#f59e0b}select.done{background:#22c55e}
+.x{border:0;background:#fee2e2;border-radius:8px;padding:6px 9px;cursor:pointer}
+.empty{text-align:center;color:#999;padding:20px}
+.hide{display:none}
+</style></head><body><div class="wrap">
+<h1>إن شاء الله — To-do list</h1>
+<div id="login" class="login"><p>سجّل الدخول لمزامنة مهامك بين الموبايل واللاب</p><button id="loginBtn">تسجيل الدخول بحساب Google</button></div>
+<div id="app" class="hide">
+<div class="bar0"><span id="who"></span><span id="sync">⏳</span><button id="out">خروج</button></div>
+<div class="sub">اضغط على النص للتعديل • اسحب ☰ لتغيير الترتيب</div>
+<div class="prog" id="p"></div>
+<div class="add"><input id="in" placeholder="أضف مهمة جديدة..."><button id="addBtn">+ إضافة</button></div>
+<div class="filters" id="f"></div><div id="list"></div></div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyC-wGiz-D4X-oGFkH8BOk-OjmHDRt3Rt7I",authDomain:"todo-b6266.firebaseapp.com",projectId:"todo-b6266",storageBucket:"todo-b6266.firebasestorage.app",messagingSenderId:"158305431390",appId:"1:158305431390:web:4d2a62220ef91026c5a9cf"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const L={todo:'🔴 لسه',doing:'🟠 شغال فيها',done:'🟢 خلصت'};
+let tasks=[],filter='all',dragI=null,ref=null,unsub=null;
+$('loginBtn').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert('خطأ: '+e.message));
+$('out').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+ if(unsub){unsub();unsub=null}
+ $('login').classList.toggle('hide',!!u);$('app').classList.toggle('hide',!u);
+ if(!u){tasks=[];return}
+ $('who').textContent=u.email;
+ ref=doc(db,'lists',u.uid);
+ unsub=onSnapshot(ref,s=>{
+  tasks=s.exists()?(s.data().tasks||[]):[];
+  $('sync').textContent=s.metadata.hasPendingWrites?'⏳ جاري الحفظ':'✅ متزامن';
+  if(document.activeElement&&document.activeElement.classList.contains('txt'))return;
+  render();
+ },e=>alert('خطأ في قاعدة البيانات: '+e.message));
+});
+function save(){if(ref)setDoc(ref,{tasks,updated:Date.now()}).catch(e=>alert('تعذر الحفظ: '+e.message))}
+function stats(){const n=tasks.length||1,c=s=>tasks.filter(x=>x.s==s).length,p=v=>Math.round(v/n*100);
+const a=c('done'),b=c('doing'),t=c('todo');
+$('p').innerHTML=`<div class="big">معدل الإنجاز ${p(a)}%</div><div class="bar"><div style="width:${p(a)}%;background:#22c55e"></div><div style="width:${p(b)}%;background:#f59e0b"></div><div style="width:${p(t)}%;background:#ef4444"></div></div><div class="stats"><span>🟢 خلصت: ${a} (${p(a)}%)</span><span>🟠 شغال فيها: ${b} (${p(b)}%)</span><span>🔴 لسه: ${t} (${p(t)}%)</span><span>المتبقي: ${b+t} (${tasks.length?100-p(a):0}%)</span></div>`}
+function change(){save();render()}
+window.setFilter=k=>{filter=k;render()};
+function render(){
+ stats();
+ $('f').innerHTML=['all','todo','doing','done'].map(k=>{const n=k=='all'?tasks.length:tasks.filter(x=>x.s==k).length;
+  return `<button class="${filter==k?'on':''}" onclick="setFilter('${k}')">${k=='all'?'الكل':L[k]} (${n})</button>`}).join('');
+ const box=$('list');box.innerHTML='';let shown=0;
+ tasks.forEach((k,i)=>{ if(filter!='all'&&k.s!=filter)return; shown++;
+  const d=document.createElement('div');d.className='item '+k.s;d.draggable=true;
+  d.innerHTML=`<span class="handle">☰</span><span class="txt" contenteditable="true"></span><select class="${k.s}">${Object.keys(L).map(o=>`<option value="${o}" ${o==k.s?'selected':''}>${L[o]}</option>`).join('')}</select><button class="x">🗑</button>`;
+  const t=d.querySelector('.txt');t.textContent=k.t;
+  t.onblur=()=>{const v=t.textContent.trim()||k.t;if(v!==tasks[i].t){tasks[i].t=v;save()}};
+  t.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();t.blur()}};
+  d.querySelector('select').onchange=e=>{tasks[i].s=e.target.value;change()};
+  d.querySelector('.x').onclick=()=>{tasks.splice(i,1);change()};
+  d.ondragstart=()=>{dragI=i;d.classList.add('drag')};
+  d.ondragend=()=>d.classList.remove('drag');
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
+  d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{e.preventDefault();if(dragI===null||dragI===i)return;const[m]=tasks.splice(dragI,1);tasks.splice(i,0,m);dragI=null;change()};
+  box.appendChild(d)});
+ if(!shown)box.innerHTML='<div class="empty">لا توجد مهام</div>';
+}
+function add(){const v=$('in');if(!v.value.trim())return;tasks.unshift({t:v.value.trim(),s:'todo'});v.value='';change()}
+$('addBtn').onclick=add;$('in').onkeydown=e=>{if(e.key=='Enter')add()};
+</script></body></html>
