@@ -55,13 +55,24 @@ select.pri{background:#e5e7eb;color:#333}select.pri.h{background:#fecaca;color:#
 .chip.late{background:#fee2e2;color:#b91c1c}.chip.today{background:#ffedd5;color:#c2410c}.chip.soon{background:#e0e7ff;color:#3730a3}
 .x{border:0;background:#fee2e2;border-radius:8px;padding:7px 10px;cursor:pointer}
 .empty{text-align:center;color:#999;padding:20px}
+.bk{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed #ddd}
+.bk button{flex:1 1 140px;border:2px solid #e3e3f0;background:#fff;border-radius:12px;padding:10px;font-size:14px;cursor:pointer;color:#4c1d95;font-weight:600}
 .hide{display:none}
-.ov{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(20,10,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;z-index:50;animation:fi .2s}
+.ov{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(20,10,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;z-index:50;animation:fi .2s;overflow:auto}
 .ov.hide{display:none}
 .modal{background:#fff;border-radius:22px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:pop .25s}
+.modal.wide{max-width:460px;text-align:right;padding:20px}
 .modal p{font-size:22px;font-weight:700;margin:0 0 8px;color:#4c1d95}
+.modal.wide p{font-size:19px}
 .modal small{display:block;color:#666;margin-bottom:16px;font-size:14px;min-height:4px}
+.modal.wide small{margin:8px 0 12px}
+.modal textarea{width:100%;height:110px;border:2px solid #e3e3f0;border-radius:12px;padding:10px;font-size:14px;font-family:inherit;resize:vertical}
+.modal input[type=file]{width:100%;margin-bottom:8px;font-size:13px}
 .modal button{padding:12px 30px;border:0;border-radius:14px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:17px;cursor:pointer}
+.modal .row{display:flex;gap:8px}
+.modal .row button{flex:1;padding:11px;font-size:15px}
+.modal .row button.gray{background:#e5e7eb;color:#333}
+.modal button:disabled{opacity:.4;cursor:default}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#16a34a;color:#fff;padding:12px 22px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:.3s;z-index:60;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @keyframes fi{from{opacity:0}to{opacity:1}}
@@ -80,8 +91,14 @@ select.pri{background:#e5e7eb;color:#333}select.pri.h{background:#fecaca;color:#
 <button class="go" id="addBtn">+ إضافة</button></div>
 <div class="tools" id="f"></div>
 <div class="sort"><span>الترتيب:</span><select id="sort" class="pri"><option value="manual">يدوي (اسحب ☰)</option><option value="due">حسب الموعد</option><option value="pri">حسب الأولوية</option></select></div>
-<div id="list"></div></div></div>
+<div id="list"></div>
+<div class="bk"><button id="exp">⬇️ تصدير نسخة احتياطية</button><button id="imp">⬆️ استيراد مهام</button></div></div></div>
 <div id="ov" class="ov hide"><div class="modal"><p>قدّم المشيئة أولًا</p><small id="cnt"></small><button id="okBtn">قدّمت</button></div></div>
+<div id="ov2" class="ov hide"><div class="modal wide"><p>استيراد مهام</p>
+<input type="file" id="file" accept=".json,.txt,.csv,text/plain,application/json">
+<textarea id="raw" placeholder="أو الصق مهامك هنا: كل سطر = مهمة (أو الصق محتوى ملف JSON)"></textarea>
+<small id="impInfo"></small>
+<div class="row"><button id="impGo" disabled>استيراد</button><button class="gray" id="impX">إلغاء</button></div></div></div>
 <div id="toast" class="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -98,6 +115,7 @@ const pad=n=>String(n).padStart(2,'0');
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const isLate=k=>k.d&&k.s!='done'&&k.d<todayStr();
 const isToday=k=>k.d&&k.s!='done'&&k.d==todayStr();
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 $('loginBtn').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert('خطأ: '+e.message));
 $('out').onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
@@ -189,7 +207,7 @@ function render(){
 }
 let pending=[];
 function showCnt(){$('cnt').textContent=pending.length>1?('عدد المهام الجاهزة للإضافة: '+pending.length):''}
-function fitOverlay(){const v=window.visualViewport,o=$('ov');if(!v){return}o.style.top=v.offsetTop+'px';o.style.height=v.height+'px'}
+function fitOverlay(){const v=window.visualViewport;if(!v)return;document.querySelectorAll('.ov').forEach(o=>{o.style.top=v.offsetTop+'px';o.style.height=v.height+'px'})}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitOverlay);visualViewport.addEventListener('scroll',fitOverlay)}
 function queue(){const v=$('in').value.trim();if(!v)return;
  const it={t:v,s:'todo'};if($('due').value)it.d=$('due').value;if($('pri').value)it.p=$('pri').value;
@@ -198,11 +216,59 @@ function queue(){const v=$('in').value.trim();if(!v)return;
 function closeAsk(){$('ov').classList.add('hide');pending=[];showCnt()}
 function confirmAdd(){if(!pending.length)return;const n=pending.length;
  tasks.unshift(...pending);pending=[];$('ov').classList.add('hide');showCnt();change();
- const t=$('toast');t.textContent=n>1?('✅ تمت إضافة '+n+' مهام بنجاح'):'✅ تمت إضافة المهمة بنجاح';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+ toast(n>1?('✅ تمت إضافة '+n+' مهام بنجاح'):'✅ تمت إضافة المهمة بنجاح')}
 $('pri').onchange=e=>{e.target.className='pri '+e.target.value};
 $('addBtn').onclick=queue;$('in').onkeydown=e=>{if(e.key=='Enter')queue()};
 $('okBtn').onclick=confirmAdd;
 $('ov').onclick=e=>{if(e.target.id=='ov')closeAsk()};
-document.addEventListener('keydown',e=>{if(e.key=='Escape')closeAsk()});
+
+/* ===== تصدير / استيراد ===== */
+$('exp').onclick=()=>{
+ if(!tasks.length){toast('لا توجد مهام لتصديرها');return}
+ const data={app:'GOGA',version:1,exported:new Date().toISOString(),tasks};
+ const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='goga-tasks-'+todayStr()+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ toast('⬇️ تم تصدير '+tasks.length+' مهمة');
+};
+let toImport=[];
+function parseImport(raw){
+ raw=raw.trim();if(!raw)return[];
+ let items;
+ if(raw[0]=='['||raw[0]=='{'){
+  try{const j=JSON.parse(raw);items=(Array.isArray(j)?j:(j.tasks||[])).map(x=>typeof x=='string'?{t:x}:x)}catch(e){return null}
+ }else items=raw.split(/\r?\n/).map(l=>({t:l.replace(/^\s*(?:[-*•▪]|\d+[.)])\s*/,'')}));
+ const out=[];
+ for(const x of items){
+  if(!x||typeof x!='object')continue;
+  const t=String(x.t??x.text??x.title??'').trim().slice(0,500);if(!t)continue;
+  const k={t,s:['todo','doing','done'].includes(x.s)?x.s:'todo'};
+  if(typeof x.d=='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.d))k.d=x.d;
+  if(['h','m','l'].includes(x.p))k.p=x.p;
+  out.push(k);
+ }
+ return out.slice(0,2000);
+}
+function previewImport(){
+ const r=parseImport($('raw').value);
+ toImport=[];$('impGo').disabled=true;
+ if(r===null){$('impInfo').textContent='⚠️ ملف JSON غير صالح';return}
+ if(!r.length){$('impInfo').textContent='';return}
+ const seen=new Set(tasks.map(x=>x.t.trim().toLowerCase()));
+ let dup=0;
+ for(const k of r){const key=k.t.toLowerCase();if(seen.has(key)){dup++;continue}seen.add(key);toImport.push(k)}
+ $('impInfo').textContent='سيتم إضافة '+toImport.length+' مهمة جديدة'+(dup?' • تخطي '+dup+' مكررة':'')+' (تُضاف في آخر القائمة، ولن تُحذف مهامك الحالية)';
+ $('impGo').disabled=!toImport.length;
+}
+$('imp').onclick=()=>{$('raw').value='';$('file').value='';$('impInfo').textContent='';toImport=[];$('impGo').disabled=true;fitOverlay();$('ov2').classList.remove('hide')};
+function closeImp(){$('ov2').classList.add('hide')}
+$('impX').onclick=closeImp;
+$('ov2').onclick=e=>{if(e.target.id=='ov2')closeImp()};
+$('raw').oninput=previewImport;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ if(f.size>2e6){$('impInfo').textContent='⚠️ الملف كبير جدًا';return}
+ $('raw').value=await f.text();previewImport()};
+$('impGo').onclick=()=>{if(!toImport.length)return;const n=toImport.length;tasks.push(...toImport);toImport=[];closeImp();change();toast('⬆️ تم استيراد '+n+' مهمة')};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeAsk();closeImp()}});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
