@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إن شاء الله - To-do list</title>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>To-Do List Paradise (GOGA)</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2 55%,#f093fb);padding:24px 12px;color:#222}
@@ -32,8 +32,17 @@ select.todo{background:#ef4444}select.doing{background:#f59e0b}select.done{backg
 .x{border:0;background:#fee2e2;border-radius:8px;padding:6px 9px;cursor:pointer}
 .empty{text-align:center;color:#999;padding:20px}
 .hide{display:none}
+.ov{position:fixed;inset:0;background:rgba(20,10,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;animation:fi .2s}
+.ov.hide{display:none}
+.modal{background:#fff;border-radius:22px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:pop .25s}
+.modal p{font-size:22px;font-weight:700;margin:0 0 18px;color:#4c1d95}
+.modal button{padding:12px 30px;border:0;border-radius:14px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:17px;cursor:pointer}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#16a34a;color:#fff;padding:12px 22px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:.3s;z-index:60}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 </style></head><body><div class="wrap">
-<h1>إن شاء الله — To-do list</h1>
+<h1 dir="ltr">To-Do List Paradise (GOGA)</h1>
 <div id="login" class="login"><p>سجّل الدخول لمزامنة مهامك بين الموبايل واللاب</p><button id="loginBtn">تسجيل الدخول بحساب Google</button></div>
 <div id="app" class="hide">
 <div class="bar0"><span id="who"></span><span id="sync">⏳</span><button id="out">خروج</button></div>
@@ -41,6 +50,8 @@ select.todo{background:#ef4444}select.doing{background:#f59e0b}select.done{backg
 <div class="prog" id="p"></div>
 <div class="add"><input id="in" placeholder="أضف مهمة جديدة..."><button id="addBtn">+ إضافة</button></div>
 <div class="filters" id="f"></div><div id="list"></div></div></div>
+<div id="ov" class="ov hide"><div class="modal"><p>قدّم المشيئة أولًا</p><button id="okBtn">قدّمت</button></div></div>
+<div id="toast" class="toast">✅ تمت إضافة المهمة بنجاح</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -92,6 +103,13 @@ function render(){
   box.appendChild(d)});
  if(!shown)box.innerHTML='<div class="empty">لا توجد مهام</div>';
 }
-function add(){const v=$('in');if(!v.value.trim())return;tasks.unshift({t:v.value.trim(),s:'todo'});v.value='';change()}
-$('addBtn').onclick=add;$('in').onkeydown=e=>{if(e.key=='Enter')add()};
+let pending=null;
+function ask(){const v=$('in').value.trim();if(!v)return;pending=v;$('ov').classList.remove('hide');$('okBtn').focus()}
+function closeAsk(){$('ov').classList.add('hide');pending=null}
+function confirmAdd(){if(pending===null)return;tasks.unshift({t:pending,s:'todo'});$('in').value='';closeAsk();change();
+ const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+$('addBtn').onclick=ask;$('in').onkeydown=e=>{if(e.key=='Enter')ask()};
+$('okBtn').onclick=confirmAdd;
+$('ov').onclick=e=>{if(e.target.id=='ov')closeAsk()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeAsk()});
 </script></body></html>
